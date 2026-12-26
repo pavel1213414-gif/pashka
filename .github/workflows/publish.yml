@@ -1,0 +1,17 @@
+name: publish
+on: workflow_dispatch
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pashka-video
+          run-id: 51912642800
+          github-token: ${{ github.token }}
+      - run: gh release create video1 pashka.mp4 --repo ${{ github.repository }} --title video1 --notes test
+        env:
+          GH_TOKEN: ${{ github.token }}
