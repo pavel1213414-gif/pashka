@@ -1,0 +1,38 @@
+name: render
+on: workflow_dispatch
+jobs:
+  frames:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11]
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o render.zip
+      - run: sudo apt-get update && sudo apt-get install -y blender
+      - run: |
+          for f in ${{ matrix.part }} $(( ${{ matrix.part }} + 12 )); do
+            blender -b --python-exit-code 1 -P render.py -- $f 720 48
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.part }}
+          path: frames/
+  video:
+    needs: frames
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o render.zip
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: frames
+          merge-multiple: true
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install --break-system-packages numpy opencv-python-headless oidn==0.2.1
+      - run: python3 render.py join
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pashka-video
+          path: pashka.mp4
