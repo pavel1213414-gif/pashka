@@ -16,7 +16,7 @@ jobs:
           merge-multiple: true
           run-id: 51906574312
           github-token: ${{ github.token }}
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libtbb12
       - run: python3 -m venv v && v/bin/pip install numpy opencv-python-headless oidn==0.2.1
       - run: v/bin/python render.py join
       - uses: actions/upload-artifact@v4
